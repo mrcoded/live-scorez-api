@@ -18,7 +18,9 @@ const hostedFrontendOrigin = (
   ""
 ).trim();
 const allowedOrigins = new Set<string>(
-  ["http://localhost:5137", hostedFrontendOrigin].filter(Boolean),
+  [process.env.FRONTEND_URL?.trim(), hostedFrontendOrigin].filter(
+    (origin): origin is string => Boolean(origin),
+  ),
 );
 
 const app = express();
@@ -42,7 +44,7 @@ app.use(cors(corsOptions));
 app.use(express.json());
 
 // Root GET route
-app.get("/", (req: Request, res: Response) => {
+app.get("/api", (req: Request, res: Response) => {
   res.json({ message: "Welcome to the live-scorez API!" });
 });
 
@@ -54,8 +56,8 @@ app.get("/health", (req: Request, res: Response) => {
 // apply security middleware on all the routes
 app.use(securityMiddleware());
 
-app.use("/matches", matchRouter);
-app.use("/matches/:id/commentary", commentaryRouter);
+app.use("/api/matches", matchRouter);
+app.use("/api/matches/:id/commentary", commentaryRouter);
 
 // attach websocket server
 const { broadcastMatchCreated, broadcastCommentary } =
